@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Downloader Pro - Auto Save</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        body { background-color: #0f1016; font-family: 'Segoe UI', sans-serif; }
+        
+        .glass {
+            background: rgba(30, 31, 40, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.1);
+            border-radius: 50%;
+            border-top: 3px solid #00E676;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f1016; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; opacity: 0; transform: translateY(20px); }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen text-white p-4">
+
+    <div class="glass p-8 rounded-3xl w-full max-w-lg relative overflow-hidden flex flex-col my-10">
+        
+        <div class="absolute top-0 right-0 w-40 h-40 bg-pink-600 rounded-full mix-blend-overlay filter blur-[60px] opacity-20 pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-40 h-40 bg-green-500 rounded-full mix-blend-overlay filter blur-[60px] opacity-20 pointer-events-none"></div>
+
+        <div class="text-center mb-4 relative z-10">
+            <h1 class="text-3xl font-extrabold mb-1 tracking-tight">TikTok <span class="text-green-400">Downloader</span></h1>
+            <p class="text-gray-400 text-xs uppercase tracking-widest font-semibold">No Watermark • HD • Audio MP3</p>
+        </div>
+
+        <div class="flex justify-center gap-3 mb-6 text-xs font-mono relative z-10">
+            <span class="bg-gray-900/50 border border-gray-700 px-3 py-1 rounded-md text-green-400 flex items-center gap-2">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                Server: Online
+            </span>
+            <span class="bg-gray-900/50 border border-gray-700 px-3 py-1 rounded-md text-pink-400">
+                Versi: 1.4
+            </span>
+        </div>
+
+        <div class="flex justify-center gap-6 text-xs text-gray-500 mb-6 font-medium">
+            <div>Berhasil: <b id="success-count" class="text-white">0</b></div>
+            <div>Session: <b id="session-count" class="text-white">0</b></div>
+        </div>
+
+        <div id="error-msg" class="hidden bg-red-500/10 border border-red-500/50 text-red-200 text-xs p-3 rounded-xl mb-4 text-center"></div>
+
+        <div class="flex flex-col gap-3 mb-6 relative z-10">
+            <div class="relative w-full group">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-gray-500">
+                    <i class="fas fa-link"></i>
+                </div>
+                <input type="text" id="urlInput" placeholder="Tempel link TikTok di sini..." 
+                    class="w-full bg-gray-900/60 border border-gray-700 rounded-xl py-4 pl-12 pr-4 text-white focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 transition placeholder-gray-600">
+            </div>
+            
+            <div class="flex gap-3">
+                <button onclick="autoPaste()" class="bg-gray-700 hover:bg-gray-600 text-gray-200 py-3 px-5 rounded-xl transition font-medium" title="Paste Link">
+                    <i class="fas fa-paste"></i>
+                </button>
+                <button id="btnSearch" onclick="fetchVideo()" class="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-black py-3 rounded-xl transition font-bold shadow-lg shadow-green-900/20 flex items-center justify-center gap-2">
+                    <i class="fas fa-search"></i> Cari Video
+                </button>
+            </div>
+        </div>
+
+        <div id="result-area" class="hidden fade-in relative z-10">
+            <div class="bg-gray-800/50 border border-gray-700 rounded-2xl p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <img id="r-avatar" class="w-10 h-10 rounded-full border border-gray-600" src="">
+                    <div class="overflow-hidden">
+                        <div id="r-author" class="font-bold text-sm truncate text-white"></div>
+                        <div class="text-[10px] text-gray-400 uppercase tracking-wider">Creator</div>
+                    </div>
+                </div>
+
+                <p id="r-caption" class="text-xs text-gray-300 mb-4 line-clamp-2 leading-relaxed"></p>
+
+                <div id="media-container" class="mb-4 rounded-xl overflow-hidden bg-black/50"></div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <a id="btn-dl-vid" href="#" target="_blank" class="col-span-2 bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-blue-900/20">
+                        <i class="fas fa-video"></i> Download No WM
+                    </a>
+                    <a id="btn-dl-mp3" href="#" target="_blank" class="bg-orange-600 hover:bg-orange-500 text-white py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i class="fas fa-music"></i> Audio MP3
+                    </a>
+                    <button onclick="shareResult()" class="bg-gray-700 hover:bg-gray-600 text-white py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition">
+                        <i class="fas fa-share-alt"></i> Share
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-700/50 pt-6 mt-6">
+            <div class="flex justify-between items-center mb-4 text-gray-500 text-xs uppercase tracking-wider font-semibold">
+                <span>🕒 Log Aktivitas</span>
+                <button onclick="clearHistory()" class="text-red-400 hover:text-red-300 transition">Hapus Log</button>
+            </div>
+            
+            <div id="history-list" class="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        var historyData = JSON.parse(localStorage.getItem('tiktok_history')) || [];
+        var sessionCount = 0;
+
+        window.onload = function() {
+            renderHistory();
+            updateStats();
+        };
+
+        async function autoPaste() {
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById('urlInput').value = text;
+            } catch (err) {
+                alert("Izin paste ditolak browser. Tempel manual ya!");
+            }
+        }
+
+        async function fetchVideo() {
+            const input = document.getElementById('urlInput');
+            const btn = document.getElementById('btnSearch');
+            const resultArea = document.getElementById('result-area');
+            const errorMsg = document.getElementById('error-msg');
+            const url = input.value;
+
+            // Reset UI
+            resultArea.classList.add('hidden');
+            errorMsg.classList.add('hidden');
+
+            if (!url) { showError("⚠️ Link masih kosong!"); return; }
+            if (!url.includes('tiktok')) { showError("⚠️ Link tidak valid! Harap masukkan link TikTok."); return; }
+
+            // Loading State
+            let originalContent = btn.innerHTML;
+            btn.innerHTML = '<div class="spinner"></div>';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`https://www.tikwm.com/api/?url=${url}`);
+                const json = await res.json();
+
+                if (json.code === 0) {
+                    const d = json.data;
+                    displayResult(d);
+                    saveToHistory(d);
+                    input.value = ""; 
+
+                    sessionCount++;
+                    updateStats();
+                } else {
+                    throw new Error("Video tidak ditemukan, diprivate, atau dihapus.");
+                }
+            } catch (e) {
+                showError("Gagal: " + e.message);
+            } finally {
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+            }
+        }
+
+        function displayResult(d) {
+            document.getElementById('r-avatar').src = d.author.avatar;
+            document.getElementById('r-author').innerText = '@' + d.author.unique_id;
+            document.getElementById('r-caption').innerText = d.title || 'Tanpa Caption';
+            
+            const btnVid = document.getElementById('btn-dl-vid');
+            const btnMp3 = document.getElementById('btn-dl-mp3');
+            
+            btnVid.href = d.play;
+            btnMp3.href = d.music;
+
+            const mediaContainer = document.getElementById('media-container');
+            if (d.images && d.images.length > 0) {
+                mediaContainer.innerHTML = `<img src="${d.cover}" class="w-full object-cover rounded-lg">`;
+                btnVid.innerText = "Download Slide (Cover)";
+                btnVid.href = d.cover; 
+            } else {
+                mediaContainer.innerHTML = `<video controls src="${d.play}" class="w-full rounded-lg bg-black"></video>`;
+                btnVid.innerHTML = '<i class="fas fa-video"></i> Download No WM';
+            }
+            
+            document.getElementById('result-area').classList.remove('hidden');
+        }
+
+        function saveToHistory(d) {
+            // Cek duplikat
+            var exists = historyData.some(function(item) { return item.id === d.id });
+            
+            if (exists) {
+                historyData = historyData.filter(function(item) { return item.id !== d.id });
+            }
+
+            var newItem = {
+                id: d.id,
+                title: d.title || 'No Caption',
+                author: d.author.unique_id,
+                cover: d.cover,
+                playUrl: d.play
+            };
+            
+            historyData.unshift(newItem); 
+            if (historyData.length > 10) historyData.pop(); 
+            
+            localStorage.setItem('tiktok_history', JSON.stringify(historyData));
+            renderHistory();
+            
+            document.getElementById('success-count').innerText = historyData.length;
+        }
+
+        function renderHistory() {
+            var list = document.getElementById('history-list');
+            list.innerHTML = '';
+            
+            if (historyData.length === 0) {
+                list.innerHTML = '<p class="text-center text-xs text-gray-600 py-2">Belum ada riwayat</p>';
+                return;
+            }
+
+            historyData.forEach(function(item) {
+                var div = document.createElement('div');
+                div.className = 'bg-gray-800/40 hover:bg-gray-800/60 p-2 rounded-xl flex items-center gap-3 cursor-pointer transition border border-transparent hover:border-gray-700';
+                div.onclick = function() { window.open(item.playUrl, '_blank'); }; 
+                div.innerHTML = `
+                    <img src="${item.cover}" class="w-10 h-10 rounded-lg object-cover bg-gray-700">
+                    <div class="flex-1 overflow-hidden">
+                        <div class="text-xs font-bold text-gray-200 truncate">${item.title}</div>
+                        <div class="text-[10px] text-gray-500">@${item.author}</div>
+                    </div>
+                    <i class="fas fa-external-link-alt text-[10px] text-gray-600"></i>
+                `;
+                list.appendChild(div);
+            });
+            
+            document.getElementById('success-count').innerText = historyData.length;
+        }
+
+        function clearHistory() {
+            if(confirm('Hapus semua log aktivitas?')) {
+                historyData = [];
+                localStorage.removeItem('tiktok_history');
+                renderHistory();
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('session-count').innerText = sessionCount;
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('error-msg');
+            el.innerText = msg;
+            el.classList.remove('hidden');
+            setTimeout(function() { el.classList.add('hidden') }, 3000);
+        }
+
+        function shareResult() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'TikTok Downloader',
+                    text: 'Cek video ini, aku download tanpa watermark!',
+                    url: document.getElementById('btn-dl-vid').href
+                }).catch(console.error);
+            } else {
+                alert("Browser kamu tidak support fitur share otomatis.");
+            }
+        }
+    </script>
+</body>
+</html>
