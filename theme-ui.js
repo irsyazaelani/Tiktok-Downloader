@@ -66,7 +66,7 @@
             .map(
               (item) =>
                 `<div style="padding:12px 14px;margin-bottom:8px;border-radius:16px;background:rgba(255,255,255,0.75);border:1px solid rgba(31,35,41,0.08);font-size:13px;">
-                  <div style="font-weight:600;color:#1f2329;">${escapeHtml(item.text)}</div>
+                  <div style="font-weight:600;color:#808080;">${escapeHtml(item.text)}</div>
                   <div style="font-size:11.5px;color:#5e6773;margin-top:3px;">${escapeHtml(item.time)}</div>
                 </div>`
             )
@@ -84,7 +84,7 @@
         `<div style="display:flex;flex-direction:column;gap:12px;font-size:13.5px;color:#3d4450;">
           <div style="padding:14px 16px;border-radius:18px;background:rgba(255,255,255,0.78);border:1px solid rgba(31,35,41,0.08);">
             <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#6c7484;margin-bottom:4px;">Core Engine</div>
-            <div style="font-weight:600;font-size:15px;color:#1f2329;">ZaeCore Engine v2.4</div>
+            <div style="font-weight:600;font-size:15px;color:#808080;">ZaeCore Engine v2.4</div>
             <div style="font-size:12.5px;color:#5e6773;margin-top:2px;">High-Speed Cloud Media Resolver</div>
           </div>
           <div style="padding:14px 16px;border-radius:18px;background:rgba(255,255,255,0.78);border:1px solid rgba(31,35,41,0.08);">
@@ -98,7 +98,7 @@
           </div>
           <div style="padding:12px 16px;border-radius:18px;background:rgba(255,255,255,0.55);border:1px solid rgba(31,35,41,0.06);font-size:12px;color:#5e6773;display:flex;justify-content:space-between;align-items:center;">
             <span>Edition</span>
-            <strong style="color:#1f2329;">ZaeLabs • TikTok</strong>
+            <strong style="color:#808080;">ZaeLabs • TikTok</strong>
           </div>
         </div>`
       );
