@@ -1,295 +1,1724 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TikTok Downloader Pro - Auto Save</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
-    <style>
-        body { background-color: #0f1016; font-family: 'Segoe UI', sans-serif; }
-        
-        .glass {
-            background: rgba(30, 31, 40, 0.75);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TikTok Downloader — Aura UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-top: #a7b8c9;
+      --bg-mid: #cdd6de;
+      --bg-bottom: #e5e8e7;
+      --text-primary: #1f2329;
+      --text-secondary: #5e6773;
+      --text-muted: #7b8490;
+      --glass-bg: rgba(255, 255, 255, 0.44);
+      --glass-bg-strong: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.62);
+      --glass-shadow: 0 12px 36px rgba(31, 41, 55, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+      --lavender-glow: radial-gradient(circle at 35% 30%, #ffffff 0%, #ede6ff 42%, #d5c4ff 82%, #c5b0ff 100%);
+      --max-content: 820px;
+      --radius-pill: 999px;
+      --radius-card: 24px;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
-        .spinner {
-            border: 3px solid rgba(255,255,255,0.1);
-            border-radius: 50%;
-            border-top: 3px solid #00E676;
-            width: 20px;
-            height: 20px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto;
-        }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #0f1016; }
-        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    .hidden,
+    [hidden] {
+      display: none !important;
+    }
 
-        .fade-in { animation: fadeIn 0.5s ease-out forwards; opacity: 0; transform: translateY(20px); }
-        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
-    </style>
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      color: var(--text-primary);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 40%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Ambient atmospheric light layers (unchanged from Aura UI) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(65% 45% at 50% 8%, rgba(255, 255, 255, 0.24) 0%, transparent 70%),
+        radial-gradient(50% 40% at 85% 92%, rgba(213, 196, 255, 0.22) 0%, transparent 70%),
+        radial-gradient(50% 40% at 15% 85%, rgba(255, 255, 255, 0.35) 0%, transparent 70%);
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    /* ================= FLOATING TOP BAR ================= */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: max(14px, env(safe-area-inset-top)) clamp(16px, 4vw, 36px) 12px;
+      pointer-events: none;
+    }
+
+    .top-nav > * {
+      pointer-events: auto;
+    }
+
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px 6px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.36);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 16px rgba(31, 41, 55, 0.05);
+    }
+
+    .brand-btn:hover {
+      background: rgba(255, 255, 255, 0.58);
+      transform: translateY(-1px);
+    }
+
+    .mini-orb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.92) 0%, transparent 40%),
+        radial-gradient(circle at 72% 72%, rgba(242, 166, 98, 0.9) 0%, transparent 55%),
+        radial-gradient(circle at 40% 35%, #192b54 0%, #4b5d88 45%, #d6dee8 100%);
+      box-shadow:
+        inset 0 -3px 6px rgba(20, 30, 58, 0.35),
+        inset 0 2px 4px rgba(255, 255, 255, 0.8),
+        0 2px 8px rgba(25, 43, 84, 0.18);
+    }
+
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding-left: 8px;
+      border-left: 1px solid rgba(31, 35, 41, 0.12);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9aa4b2;
+      flex-shrink: 0;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .status-dot.is-online,
+    .status-dot.online,
+    .status-dot.ready {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+    }
+
+    .status-dot.is-offline,
+    .status-dot.offline,
+    .status-dot.error {
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.45);
+    }
+
+    .top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.54);
+      box-shadow: 0 4px 16px rgba(31, 41, 55, 0.05);
+    }
+
+    .glass-circle-btn {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .glass-circle-btn:hover {
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-primary);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #8b5cf6;
+      border: 1.5px solid #ffffff;
+    }
+
+    /* ================= MAIN STAGE ================= */
+    .main-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 76px clamp(18px, 4vw, 40px) 136px;
+    }
+
+    .stage-container {
+      width: 100%;
+      max-width: var(--max-content);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Error Banner styled in Aura glass */
+    .alert-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-radius: 20px;
+      background: rgba(255, 241, 242, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(252, 165, 165, 0.65);
+      color: #991b1b;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(153, 27, 27, 0.08);
+    }
+
+    .text-link-btn {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0.78;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .text-link-btn:hover {
+      opacity: 1;
+      background: rgba(31, 35, 41, 0.06);
+    }
+
+    /* ================= HOME / IDLE VIEW ================= */
+    .stage-idle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: calc(100dvh - 250px);
+      padding-top: 4px;
+    }
+
+    .orb-stage {
+      position: relative;
+      width: clamp(240px, 40vw, 360px);
+      height: clamp(210px, 34vw, 310px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: clamp(8px, 1.8vh, 18px);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .orb-stage:active {
+      cursor: grabbing;
+    }
+
+    #orbCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .greeting-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 22px;
+      max-width: 580px;
+    }
+
+    .stage-headline {
+      font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      font-size: clamp(2.25rem, 5vw, 3.5rem);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      color: #24282f;
+    }
+
+    .stage-caption {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      font-weight: 500;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+      color: #3d4450;
+      max-width: 520px;
+    }
+
+    /* Mode Selector Pills (styled identically to Aura quick-chips) */
+    .mode-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 660px;
+    }
+
+    .mode-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      background: rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #363d47;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.22s var(--ease-out-expo);
+    }
+
+    .mode-card:hover {
+      background: rgba(255, 255, 255, 0.62);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(31, 41, 55, 0.06);
+    }
+
+    .mode-card.is-active {
+      background: rgba(255, 255, 255, 0.86);
+      border-color: rgba(255, 255, 255, 0.96);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 8px 22px rgba(31, 41, 55, 0.09);
+    }
+
+    .mode-card-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-desc,
+    .mode-arrow {
+      display: none;
+    }
+
+    /* ================= LOADING VIEW ================= */
+    .stage-loading {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-top: clamp(6px, 2vh, 18px);
+    }
+
+    .status-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding-left: 2px;
+    }
+
+    .sunburst-icon {
+      width: 18px;
+      height: 18px;
+      color: #66707d;
+      flex-shrink: 0;
+    }
+
+    .sunburst-icon.spinning {
+      animation: spin 1.1s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-card {
+      padding: 24px;
+      border-radius: var(--radius-card);
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .loading-card .stage-headline {
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    .loading-card .stage-caption {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .progress-wrap {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(31, 35, 41, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #9f85ff 0%, #c5b0ff 55%, #7c89c9 100%);
+      transition: width 0.25s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .skeleton-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .skeleton-card {
+      aspect-ratio: 4 / 4.4;
+      border-radius: var(--radius-card);
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .skeleton-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+      transform: translateX(-100%);
+      animation: shimmer 1.25s infinite;
+    }
+
+    @keyframes shimmer {
+      100% { transform: translateX(100%); }
+    }
+
+    /* ================= RESULT VIEW (AURA EDITORIAL DESIGN) ================= */
+    .result-card {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-top: clamp(4px, 2vh, 14px);
+    }
+
+    .prompt-pill {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 11px 18px 11px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .prompt-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      background:
+        radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.95) 0%, transparent 42%),
+        radial-gradient(circle at 74% 72%, rgba(235, 174, 155, 0.85) 0%, transparent 55%),
+        radial-gradient(circle at 42% 32%, #1e2545 0%, #5c5e8a 48%, #d7d8e4 100%);
+      box-shadow:
+        inset 0 -3px 6px rgba(20, 25, 50, 0.35),
+        inset 0 2px 4px rgba(255, 255, 255, 0.85);
+      transition: transform 0.2s ease;
+    }
+
+    .prompt-avatar:hover {
+      transform: scale(1.07);
+    }
+
+    .prompt-text {
+      flex: 1;
+      min-width: 0;
+      font-size: clamp(14px, 1.4vw, 15.5px);
+      font-weight: 500;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stage-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .stage-status-chip {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Result Grid: Preview Card + Editorial Details */
+    .result-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 280px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .media-preview-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 14;
+      max-height: 440px;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 14px 34px rgba(20, 30, 45, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-preview-box img,
+    .media-preview-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-preview-box audio {
+      width: 90%;
+    }
+
+    .result-details {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 4px 2px;
+    }
+
+    .creator-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .creator-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 12px rgba(31, 41, 55, 0.08);
+    }
+
+    .creator-name {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .creator-handle {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .result-title {
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 600;
+      line-height: 1.38;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-cell {
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.44);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.62);
+    }
+
+    .stat-cell .stat-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .stat-cell .stat-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Quality Pills */
+    .quality-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quality-group button,
+    .quality-pill,
+    .quality-btn {
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      background: rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(12px);
+      color: #363d47;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quality-group button:hover,
+    .quality-pill:hover,
+    .quality-btn:hover {
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .quality-group button.is-active,
+    .quality-group button.active,
+    .quality-pill.is-active,
+    .quality-btn.is-active {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: #ffffff;
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(31, 41, 55, 0.08);
+    }
+
+    /* Primary & Secondary Action Buttons */
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn-primary-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: var(--lavender-glow);
+      color: #211947;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow:
+        0 6px 20px rgba(164, 134, 255, 0.32),
+        inset 0 1px 2px rgba(255, 255, 255, 0.95);
+      transition: transform 0.2s var(--ease-out-expo), box-shadow 0.2s ease;
+    }
+
+    .btn-primary-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(154, 122, 255, 0.42);
+    }
+
+    .btn-primary-pill:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      background: rgba(255, 255, 255, 0.46);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.78);
+      transform: translateY(-1px);
+    }
+
+    /* Slideshow Strip (Aura 3-column photo gallery style) */
+    .slides-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 14px;
+    }
+
+    .slides-strip img,
+    .slides-strip .slide-card,
+    .slides-strip .slide-item {
+      width: 100%;
+      aspect-ratio: 4 / 4.6;
+      object-fit: cover;
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 10px 26px rgba(20, 30, 45, 0.12);
+      display: block;
+    }
+
+    /* Download Ready Box */
+    .download-ready-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 16px 20px;
+      border-radius: var(--radius-card);
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .download-ready-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .download-ready-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .download-ready-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= HISTORY SECTION (SUBTLE GLASS) ================= */
+    .history-section {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-section:has(#historyList:empty) {
+      display: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .section-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-list > * {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.38);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .history-list > *:hover {
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .history-list img {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .history-list button {
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.52);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    /* ================= FLOATING BOTTOM INPUT BAR (EXACT AURA DOCK) ================= */
+    .composer-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      display: flex;
+      justify-content: center;
+      padding: 18px clamp(16px, 4vw, 32px) max(20px, env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(229, 232, 231, 0) 0%, rgba(229, 232, 231, 0.78) 45%, rgba(229, 232, 231, 0.96) 100%);
+      pointer-events: none;
+    }
+
+    .composer-form {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px 10px 22px;
+      border-radius: 36px;
+      background: rgba(255, 255, 255, 0.64);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 14px 40px rgba(31, 41, 55, 0.09),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+      transition: box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .composer-form:focus-within {
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow:
+        0 18px 46px rgba(31, 41, 55, 0.13),
+        0 0 0 3px rgba(197, 176, 255, 0.28),
+        inset 0 1px 1px rgba(255, 255, 255, 1);
+    }
+
+    .url-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 400;
+      color: var(--text-primary);
+      min-width: 0;
+    }
+
+    .url-input::placeholder {
+      color: #7c828d;
+    }
+
+    .paste-chip-btn {
+      border: 1px solid rgba(31, 35, 41, 0.08);
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .paste-chip-btn:hover {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-primary);
+    }
+
+    .send-btn {
+      width: 62px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: var(--lavender-glow);
+      color: #211947;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow:
+        0 6px 20px rgba(164, 134, 255, 0.34),
+        inset 0 1px 2px rgba(255, 255, 255, 0.95);
+      transition: transform 0.2s var(--ease-out-expo), box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .send-btn:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 10px 26px rgba(154, 122, 255, 0.44);
+      filter: brightness(1.02);
+    }
+
+    .send-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ================= GLASS SHEET & TOAST (FOR theme-ui.js) ================= */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(20, 26, 36, 0.28);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .sheet-backdrop.is-open,
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .suite-sheet {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      bottom: 16px;
+      width: min(400px, calc(100vw - 32px));
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      border-radius: 28px;
+      background: rgba(242, 245, 248, 0.84);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 24px 60px rgba(20, 28, 42, 0.18);
+      transform: translateX(calc(100% + 24px));
+      transition: transform 0.36s var(--ease-out-expo);
+      overflow: hidden;
+    }
+
+    .suite-sheet.is-open,
+    .suite-sheet.open {
+      transform: translateX(0);
+    }
+
+    .sheet-handle-bar {
+      display: none;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 20px 14px;
+      border-bottom: 1px solid rgba(31, 35, 41, 0.08);
+    }
+
+    .sheet-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .sheet-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(31, 35, 41, 0.08);
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .sheet-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .app-toast {
+      position: fixed;
+      bottom: 96px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 95;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(31, 35, 41, 0.86);
+      backdrop-filter: blur(16px);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .app-toast.is-visible,
+    .app-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Hidden compatibility bridge for legacy theme-ui.js DOM references */
+    .sr-compat-bridge {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+      pointer-events: none;
+    }
+
+    /* ================= MOBILE ADAPTATION ================= */
+    @media (max-width: 720px) {
+      .status-pill-inline {
+        display: none;
+      }
+
+      .main-stage {
+        padding: 70px 18px 124px;
+      }
+
+      .result-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .media-preview-box {
+        max-height: 360px;
+        aspect-ratio: 4 / 4.6;
+      }
+
+      .skeleton-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .composer-form {
+        padding: 8px 10px 8px 18px;
+        border-radius: 32px;
+      }
+
+      .send-btn {
+        width: 54px;
+        height: 40px;
+      }
+
+      .suite-sheet {
+        top: auto;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        width: auto;
+        max-height: 78dvh;
+        transform: translateY(calc(100% + 24px));
+      }
+
+      .suite-sheet.is-open,
+      .suite-sheet.open {
+        transform: translateY(0);
+      }
+    }
+  </style>
 </head>
-<body class="flex items-center justify-center min-h-screen text-white p-4">
+<body data-mobile-tab="workspace">
+  <div class="app-shell">
+    <!-- Minimal Floating Top Bar (Aura Aesthetic) -->
+    <header class="top-nav">
+      <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="Back to Home">
+        <span class="mini-orb" aria-hidden="true"></span>
+        <span class="brand-meta">
+          <span>TikTok Downloader</span>
+          <span class="status-pill-inline">
+            <span class="status-dot" id="serverDot"></span>
+            <span id="serverStatusText">Checking engine</span>
+          </span>
+        </span>
+      </button>
 
-    <div class="glass p-8 rounded-3xl w-full max-w-lg relative overflow-hidden flex flex-col my-10">
-        
-        <div class="absolute top-0 right-0 w-40 h-40 bg-pink-600 rounded-full mix-blend-overlay filter blur-[60px] opacity-20 pointer-events-none"></div>
-        <div class="absolute bottom-0 left-0 w-40 h-40 bg-green-500 rounded-full mix-blend-overlay filter blur-[60px] opacity-20 pointer-events-none"></div>
+      <div class="top-actions">
+        <button type="button" class="glass-circle-btn" id="openFolderBtn" title="Open local downloads folder" aria-label="Open local downloads folder">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          </svg>
+        </button>
+        <button type="button" class="glass-circle-btn" id="themeNotifBtn" title="Session activity" aria-label="Open session activity">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          <span class="notif-dot" id="themeNotifDot" hidden></span>
+        </button>
+        <button type="button" class="glass-circle-btn" id="themeMenuBtn" title="Settings" aria-label="Open settings">
+          <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="5" x2="12" y2="5" />
+            <line x1="2.5" y1="9" x2="15.5" y2="9" />
+            <line x1="5" y1="13" x2="11" y2="13" />
+          </svg>
+        </button>
+      </div>
+    </header>
 
-        <div class="text-center mb-4 relative z-10">
-            <h1 class="text-3xl font-extrabold mb-1 tracking-tight">TikTok <span class="text-green-400">Downloader</span></h1>
-            <p class="text-gray-400 text-xs uppercase tracking-widest font-semibold">No Watermark • HD • Audio MP3</p>
+    <!-- Main Stage -->
+    <main class="main-stage">
+      <div class="stage-container">
+        <!-- Error Alert Banner -->
+        <div class="alert-banner hidden" id="errorBanner">
+          <span id="errorText"></span>
+          <button type="button" class="text-link-btn" id="dismissErrorBtn">Dismiss</button>
         </div>
 
-        <div class="flex justify-center gap-3 mb-6 text-xs font-mono relative z-10">
-            <span class="bg-gray-900/50 border border-gray-700 px-3 py-1 rounded-md text-green-400 flex items-center gap-2">
-                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                Server: Online
-            </span>
-            <span class="bg-gray-900/50 border border-gray-700 px-3 py-1 rounded-md text-pink-400">
-                Versi: 1.4
-            </span>
-        </div>
+        <!-- 1. HOME / IDLE VIEW (3D Orb + Greeting + Mode Pills) -->
+        <section class="stage-idle" id="idleView" aria-label="TikTok Downloader Home">
+          <div class="orb-stage" id="orbStage" title="Drag to rotate">
+            <canvas id="orbCanvas"></canvas>
+          </div>
 
-        <div class="flex justify-center gap-6 text-xs text-gray-500 mb-6 font-medium">
-            <div>Berhasil: <b id="success-count" class="text-white">0</b></div>
-            <div>Session: <b id="session-count" class="text-white">0</b></div>
-        </div>
+          <div class="greeting-wrap">
+            <h1 class="stage-headline" id="idleHeadline">Save TikTok,</h1>
+            <p class="stage-caption" id="idleCaption">Without watermark. Clean HD MP4, MP3 audio &amp; photo slideshows.</p>
+          </div>
 
-        <div id="error-msg" class="hidden bg-red-500/10 border border-red-500/50 text-red-200 text-xs p-3 rounded-xl mb-4 text-center"></div>
+          <!-- Mode Selector Chips (exact IDs & data-mode for tiktok-downloader.js) -->
+          <div class="mode-grid" id="modeGrid" aria-label="Download mode">
+            <button type="button" class="mode-card is-active" data-mode="video">
+              <div class="mode-card-top">
+                <span class="mode-name">No Watermark</span>
+                <span class="mode-arrow" aria-hidden="true"></span>
+              </div>
+              <span class="mode-desc">HD MP4 video</span>
+            </button>
 
-        <div class="flex flex-col gap-3 mb-6 relative z-10">
-            <div class="relative w-full group">
-                <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-gray-500">
-                    <i class="fas fa-link"></i>
-                </div>
-                <input type="text" id="urlInput" placeholder="Tempel link TikTok di sini..." 
-                    class="w-full bg-gray-900/60 border border-gray-700 rounded-xl py-4 pl-12 pr-4 text-white focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 transition placeholder-gray-600">
+            <button type="button" class="mode-card" data-mode="audio">
+              <div class="mode-card-top">
+                <span class="mode-name">Audio MP3</span>
+                <span class="mode-arrow" aria-hidden="true"></span>
+              </div>
+              <span class="mode-desc">Original sound track</span>
+            </button>
+
+            <button type="button" class="mode-card" data-mode="slideshow">
+              <div class="mode-card-top">
+                <span class="mode-name">Slideshow</span>
+                <span class="mode-arrow" aria-hidden="true"></span>
+              </div>
+              <span class="mode-desc">Photo carousel ZIP</span>
+            </button>
+
+            <button type="button" class="mode-card" data-mode="info">
+              <div class="mode-card-top">
+                <span class="mode-name">Creator Info</span>
+                <span class="mode-arrow" aria-hidden="true"></span>
+              </div>
+              <span class="mode-desc">Metrics &amp; caption</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. LOADING VIEW -->
+        <section class="stage-loading hidden" id="loadingView" aria-label="Fetching TikTok">
+          <div class="prompt-pill">
+            <button type="button" class="prompt-avatar" id="loadingOrbBack" title="Back to Home" aria-label="Back to Home"></button>
+            <div class="prompt-text" id="loadingPromptEcho">Fetching TikTok link...</div>
+          </div>
+
+          <div class="status-row">
+            <svg class="sunburst-icon spinning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+              <line x1="12" y1="2.5" x2="12" y2="6" />
+              <line x1="12" y1="18" x2="12" y2="21.5" />
+              <line x1="2.5" y1="12" x2="6" y2="12" />
+              <line x1="18" y1="12" x2="21.5" y2="12" />
+              <line x1="5.3" y1="5.3" x2="7.8" y2="7.8" />
+              <line x1="16.2" y1="16.2" x2="18.7" y2="18.7" />
+              <line x1="18.7" y1="5.3" x2="16.2" y2="7.8" />
+              <line x1="7.8" y1="16.2" x2="5.3" y2="18.7" />
+            </svg>
+            <span>Resolving clean media stream...</span>
+          </div>
+
+          <div class="loading-card">
+            <h2 class="stage-headline" id="loadingTitle">Fetching TikTok post</h2>
+            <p class="stage-caption" id="loadingSub">Resolving clean stream without watermark</p>
+
+            <div class="progress-wrap hidden" id="progressWrap">
+              <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+              <div class="progress-meta mono">
+                <span id="progressPct">0.0%</span>
+                <span id="progressSpeed">--</span>
+              </div>
+              <div style="margin-top: 8px; display: flex; justify-content: flex-start;">
+                <button type="button" class="btn-secondary" id="cancelJobBtn">Cancel Download</button>
+              </div>
             </div>
-            
-            <div class="flex gap-3">
-                <button onclick="autoPaste()" class="bg-gray-700 hover:bg-gray-600 text-gray-200 py-3 px-5 rounded-xl transition font-medium" title="Paste Link">
-                    <i class="fas fa-paste"></i>
-                </button>
-                <button id="btnSearch" onclick="fetchVideo()" class="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-black py-3 rounded-xl transition font-bold shadow-lg shadow-green-900/20 flex items-center justify-center gap-2">
-                    <i class="fas fa-search"></i> Cari Video
-                </button>
-            </div>
-        </div>
+          </div>
 
-        <div id="result-area" class="hidden fade-in relative z-10">
-            <div class="bg-gray-800/50 border border-gray-700 rounded-2xl p-4">
-                <div class="flex items-center gap-3 mb-3">
-                    <img id="r-avatar" class="w-10 h-10 rounded-full border border-gray-600" src="">
-                    <div class="overflow-hidden">
-                        <div id="r-author" class="font-bold text-sm truncate text-white"></div>
-                        <div class="text-[10px] text-gray-400 uppercase tracking-wider">Creator</div>
-                    </div>
+          <div class="skeleton-row" aria-hidden="true">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+        </section>
+
+        <!-- 3. RESULT VIEW (AURA RESULT DESIGN) -->
+        <section class="result-card hidden" id="resultView" aria-label="TikTok Result">
+          <div class="prompt-pill">
+            <button type="button" class="prompt-avatar" id="resetStageBtn" title="Reset & back to Home" aria-label="Reset stage"></button>
+            <div class="prompt-text" id="resultPromptEcho">TikTok Media Preview</div>
+          </div>
+
+          <div class="status-row">
+            <svg class="sunburst-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+              <line x1="12" y1="2.5" x2="12" y2="6" />
+              <line x1="12" y1="18" x2="12" y2="21.5" />
+              <line x1="2.5" y1="12" x2="6" y2="12" />
+              <line x1="18" y1="12" x2="21.5" y2="12" />
+              <line x1="5.3" y1="5.3" x2="7.8" y2="7.8" />
+              <line x1="16.2" y1="16.2" x2="18.7" y2="18.7" />
+              <line x1="18.7" y1="5.3" x2="16.2" y2="7.8" />
+              <line x1="7.8" y1="16.2" x2="5.3" y2="18.7" />
+            </svg>
+            <span class="stage-mode-pill" id="activeModePill">No Watermark</span>
+            <span class="stage-status-chip mono" id="stageStatusChip">Ready</span>
+          </div>
+
+          <div class="result-grid">
+            <div class="media-preview-box" id="mediaPreviewBox"></div>
+
+            <div class="result-details">
+              <div class="creator-bar">
+                <img class="creator-avatar" id="creatorAvatar" src="" alt="" />
+                <div>
+                  <div class="creator-name" id="creatorName">Creator</div>
+                  <div class="creator-handle mono" id="creatorHandle">@handle</div>
                 </div>
+              </div>
 
-                <p id="r-caption" class="text-xs text-gray-300 mb-4 line-clamp-2 leading-relaxed"></p>
+              <p class="result-title" id="resultCaption"></p>
 
-                <div id="media-container" class="mb-4 rounded-xl overflow-hidden bg-black/50"></div>
-
-                <div class="grid grid-cols-2 gap-2">
-                    <a id="btn-dl-vid" href="#" target="_blank" class="col-span-2 bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-blue-900/20">
-                        <i class="fas fa-video"></i> Download No WM
-                    </a>
-                    <a id="btn-dl-mp3" href="#" target="_blank" class="bg-orange-600 hover:bg-orange-500 text-white py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer">
-                        <i class="fas fa-music"></i> Audio MP3
-                    </a>
-                    <button onclick="shareResult()" class="bg-gray-700 hover:bg-gray-600 text-white py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition">
-                        <i class="fas fa-share-alt"></i> Share
-                    </button>
+              <div class="stats-strip tabular">
+                <div class="stat-cell">
+                  <div class="stat-label">Views</div>
+                  <div class="stat-value" id="statViews">--</div>
                 </div>
-            </div>
-        </div>
-
-        <div class="border-t border-gray-700/50 pt-6 mt-6">
-            <div class="flex justify-between items-center mb-4 text-gray-500 text-xs uppercase tracking-wider font-semibold">
-                <span>🕒 Log Aktivitas</span>
-                <button onclick="clearHistory()" class="text-red-400 hover:text-red-300 transition">Hapus Log</button>
-            </div>
-            
-            <div id="history-list" class="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1">
+                <div class="stat-cell">
+                  <div class="stat-label">Likes</div>
+                  <div class="stat-value" id="statLikes">--</div>
                 </div>
-        </div>
+                <div class="stat-cell">
+                  <div class="stat-label">Duration</div>
+                  <div class="stat-value" id="statDuration">--</div>
+                </div>
+              </div>
 
+              <div class="quality-group" id="qualityGroup"></div>
+
+              <div class="result-actions">
+                <button type="button" class="btn-primary-pill" id="downloadBtn">Download File</button>
+                <button type="button" class="btn-secondary" id="pinCurrentBtn">Pin</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="slides-strip hidden" id="slidesStrip"></div>
+
+          <div class="download-ready-box hidden" id="downloadReadyBox">
+            <div class="download-ready-info">
+              <div class="download-ready-title" id="savedFileName">Saved file</div>
+              <div class="download-ready-sub mono" id="savedFileMeta"></div>
+            </div>
+            <div class="download-ready-actions">
+              <a class="btn-primary-pill" id="saveFileLink" href="#" download>Save to Device</a>
+              <button type="button" class="btn-secondary" id="openSavedFolderBtn">Open Folder</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pinned & Recent History -->
+        <section class="history-section" id="historySection" aria-label="Pinned and Recent">
+          <div class="section-header">
+            <h3 class="section-title">Pinned &amp; Recent</h3>
+            <button type="button" class="text-link-btn" id="clearHistoryBtn">Clear</button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Floating Bottom Input Bar (Exact Aura Dock wired to TikTok Downloader IDs) -->
+    <div class="composer-dock">
+      <div class="composer-form">
+        <input
+          type="url"
+          id="urlInput"
+          class="url-input"
+          placeholder="Paste TikTok URL (tiktok.com or vt.tiktok.com)..."
+          autocomplete="off"
+          aria-label="Paste TikTok URL"
+        />
+        <button type="button" class="paste-chip-btn" id="pasteBtn">Paste</button>
+        <button type="button" class="send-btn" id="inspectBtn" title="Inspect TikTok URL" aria-label="Inspect TikTok URL">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="19" x2="12" y2="5" />
+            <polyline points="6 11 12 5 18 11" />
+          </svg>
+        </button>
+      </div>
     </div>
+  </div>
 
-    <script>
-        var historyData = JSON.parse(localStorage.getItem('tiktok_history')) || [];
-        var sessionCount = 0;
+  <!-- Compatibility Bridge (keeps all optional theme-ui.js DOM references alive without cluttering Aura UI) -->
+  <div class="sr-compat-bridge" aria-hidden="true">
+    <span id="engineBadge">Engine: TikWM + yt-dlp</span>
+    <button type="button" id="themeProfileBtn"></button>
+    <svg viewBox="0 0 240 150">
+      <path id="themeGaugeFill" d="M 24.14 136.37 A 98 98 0 1 1 215.86 136.37" fill="none" />
+    </svg>
+    <span id="themeGaugeStatus">Ready</span>
+    <span id="themeGaugePercent">100%</span>
+    <button type="button" id="themePrimaryStatBtn"><span id="themePrimaryStatCount">0</span></button>
+    <button type="button" id="themeSecondaryStatBtn"><span id="themeSecondaryStatCount">0</span></button>
+    <button type="button" id="themeFeaturedActionBtn"></button>
+    <nav id="mobileBottomNav">
+      <button type="button" class="mobile-tab-btn" data-mobile-tab="overview">Overview</button>
+      <button type="button" class="mobile-tab-btn is-active" data-mobile-tab="workspace">Downloader</button>
+    </nav>
+  </div>
 
-        window.onload = function() {
-            renderHistory();
-            updateStats();
-        };
+  <!-- Slide-Over Glass Sheet & Toast for theme-ui.js -->
+  <div class="sheet-backdrop" id="themeSheetBackdrop" aria-hidden="true"></div>
+  <aside class="suite-sheet" id="themeSheet" role="dialog" aria-modal="true" aria-labelledby="themeSheetTitle" aria-hidden="true">
+    <div class="sheet-handle-bar"><span class="sheet-handle"></span></div>
+    <div class="sheet-header">
+      <div>
+        <p class="sheet-kicker" id="themeSheetKicker"></p>
+        <h3 class="sheet-title" id="themeSheetTitle"></h3>
+      </div>
+      <button type="button" class="sheet-close-btn" id="themeSheetCloseBtn" aria-label="Close panel">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <path d="M3.5 3.5L12.5 12.5" />
+          <path d="M12.5 3.5L3.5 12.5" />
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="themeSheetBody"></div>
+  </aside>
 
-        async function autoPaste() {
-            try {
-                const text = await navigator.clipboard.readText();
-                document.getElementById('urlInput').value = text;
-            } catch (err) {
-                alert("Izin paste ditolak browser. Tempel manual ya!");
-            }
+  <div class="app-toast" id="themeToast" role="status" aria-live="polite"></div>
+
+  <!-- Three.js CDN for the Interactive 3D Ribbed Glass Orb (with 2D fallback) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    /* ============================================================
+       AURA UI BRIDGE (Syncs URL echo & Brand Home button cleanly)
+       ============================================================ */
+    (function initAuraBridge() {
+      const urlInput = document.getElementById("urlInput");
+      const loadingPromptEcho = document.getElementById("loadingPromptEcho");
+      const resultPromptEcho = document.getElementById("resultPromptEcho");
+      const brandHomeBtn = document.getElementById("brandHomeBtn");
+      const loadingOrbBack = document.getElementById("loadingOrbBack");
+      const resetStageBtn = document.getElementById("resetStageBtn");
+
+      function syncUrlEcho() {
+        const val = (urlInput.value || "").trim();
+        if (val) {
+          loadingPromptEcho.textContent = val;
+          resultPromptEcho.textContent = val;
         }
+      }
 
-        async function fetchVideo() {
-            const input = document.getElementById('urlInput');
-            const btn = document.getElementById('btnSearch');
-            const resultArea = document.getElementById('result-area');
-            const errorMsg = document.getElementById('error-msg');
-            const url = input.value;
+      urlInput.addEventListener("input", syncUrlEcho);
+      document.getElementById("inspectBtn").addEventListener("click", syncUrlEcho);
+      document.getElementById("pasteBtn").addEventListener("click", () => setTimeout(syncUrlEcho, 120));
 
-            // Reset UI
-            resultArea.classList.add('hidden');
-            errorMsg.classList.add('hidden');
+      brandHomeBtn.addEventListener("click", () => {
+        if (resetStageBtn) resetStageBtn.click();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
 
-            if (!url) { showError("⚠️ Link masih kosong!"); return; }
-            if (!url.includes('tiktok')) { showError("⚠️ Link tidak valid! Harap masukkan link TikTok."); return; }
+      loadingOrbBack.addEventListener("click", () => {
+        if (resetStageBtn) resetStageBtn.click();
+      });
+    })();
 
-            // Loading State
-            let originalContent = btn.innerHTML;
-            btn.innerHTML = '<div class="spinner"></div>';
-            btn.disabled = true;
+    /* ============================================================
+       INTERACTIVE 3D RIBBED GLASS ORB (Three.js + 2D Fallback)
+       ============================================================ */
+    (function initRibbedGlassOrb() {
+      const canvas = document.getElementById("orbCanvas");
+      const stage = document.getElementById("orbStage");
+      if (!canvas || !stage) return;
 
-            try {
-                const res = await fetch(`https://www.tikwm.com/api/?url=${url}`);
-                const json = await res.json();
+      let pointerX = 0, pointerY = 0;
+      let targetRotX = 0.22, targetRotY = -0.18;
+      let isDragging = false, lastX = 0, lastY = 0;
 
-                if (json.code === 0) {
-                    const d = json.data;
-                    displayResult(d);
-                    saveToHistory(d);
-                    input.value = ""; 
-
-                    sessionCount++;
-                    updateStats();
-                } else {
-                    throw new Error("Video tidak ditemukan, diprivate, atau dihapus.");
-                }
-            } catch (e) {
-                showError("Gagal: " + e.message);
-            } finally {
-                btn.innerHTML = originalContent;
-                btn.disabled = false;
-            }
+      stage.addEventListener("pointerdown", (e) => {
+        isDragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      window.addEventListener("pointerup", () => { isDragging = false; });
+      window.addEventListener("pointermove", (e) => {
+        const rect = stage.getBoundingClientRect();
+        pointerX = ((e.clientX - (rect.left + rect.width / 2)) / window.innerWidth) * 2;
+        pointerY = ((e.clientY - (rect.top + rect.height / 2)) / window.innerHeight) * 2;
+        if (isDragging) {
+          targetRotY += (e.clientX - lastX) * 0.008;
+          targetRotX += (e.clientY - lastY) * 0.008;
+          lastX = e.clientX;
+          lastY = e.clientY;
         }
+      });
 
-        function displayResult(d) {
-            document.getElementById('r-avatar').src = d.author.avatar;
-            document.getElementById('r-author').innerText = '@' + d.author.unique_id;
-            document.getElementById('r-caption').innerText = d.title || 'Tanpa Caption';
-            
-            const btnVid = document.getElementById('btn-dl-vid');
-            const btnMp3 = document.getElementById('btn-dl-mp3');
-            
-            btnVid.href = d.play;
-            btnMp3.href = d.music;
+      if (typeof THREE !== "undefined") {
+        try {
+          const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-            const mediaContainer = document.getElementById('media-container');
-            if (d.images && d.images.length > 0) {
-                mediaContainer.innerHTML = `<img src="${d.cover}" class="w-full object-cover rounded-lg">`;
-                btnVid.innerText = "Download Slide (Cover)";
-                btnVid.href = d.cover; 
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+          camera.position.set(0, 0.35, 6.2);
+
+          const group = new THREE.Group();
+          scene.add(group);
+
+          const ringCount = 15;
+          const rings = [];
+
+          for (let i = 0; i < ringCount; i++) {
+            const t = i / (ringCount - 1);
+            const y = (t - 0.5) * 1.48;
+            const majorRadius = 1.05 + Math.sin(t * Math.PI * 0.88 + 0.15) * 0.58;
+            const tubeRadius = 0.11 + (1 - Math.abs(t - 0.55)) * 0.075;
+
+            const geo = new THREE.TorusGeometry(majorRadius, tubeRadius, 28, 96);
+            const pos = geo.attributes.position;
+            for (let j = 0; j < pos.count; j++) {
+              const vx = pos.getX(j);
+              const vy = pos.getY(j);
+              const vz = pos.getZ(j);
+              const angle = Math.atan2(vy, vx);
+              const wave = Math.sin(angle * 2 + t * 2.2) * (0.14 * t) + Math.cos(angle - t * 1.4) * 0.07;
+              pos.setZ(j, vz + wave);
+            }
+            geo.computeVertexNormals();
+
+            const color = new THREE.Color();
+            if (t > 0.72) {
+              color.setHSL(0.62, 0.62, 0.22 + (1 - t) * 0.45);
+            } else if (t > 0.42) {
+              color.setHSL(0.08 + (t - 0.42) * 0.08, 0.72, 0.62);
             } else {
-                mediaContainer.innerHTML = `<video controls src="${d.play}" class="w-full rounded-lg bg-black"></video>`;
-                btnVid.innerHTML = '<i class="fas fa-video"></i> Download No WM';
-            }
-            
-            document.getElementById('result-area').classList.remove('hidden');
-        }
-
-        function saveToHistory(d) {
-            // Cek duplikat
-            var exists = historyData.some(function(item) { return item.id === d.id });
-            
-            if (exists) {
-                historyData = historyData.filter(function(item) { return item.id !== d.id });
+              color.setHSL(0.60, 0.24, 0.78 + (0.42 - t) * 0.28);
             }
 
-            var newItem = {
-                id: d.id,
-                title: d.title || 'No Caption',
-                author: d.author.unique_id,
-                cover: d.cover,
-                playUrl: d.play
-            };
-            
-            historyData.unshift(newItem); 
-            if (historyData.length > 10) historyData.pop(); 
-            
-            localStorage.setItem('tiktok_history', JSON.stringify(historyData));
-            renderHistory();
-            
-            document.getElementById('success-count').innerText = historyData.length;
-        }
-
-        function renderHistory() {
-            var list = document.getElementById('history-list');
-            list.innerHTML = '';
-            
-            if (historyData.length === 0) {
-                list.innerHTML = '<p class="text-center text-xs text-gray-600 py-2">Belum ada riwayat</p>';
-                return;
-            }
-
-            historyData.forEach(function(item) {
-                var div = document.createElement('div');
-                div.className = 'bg-gray-800/40 hover:bg-gray-800/60 p-2 rounded-xl flex items-center gap-3 cursor-pointer transition border border-transparent hover:border-gray-700';
-                div.onclick = function() { window.open(item.playUrl, '_blank'); }; 
-                div.innerHTML = `
-                    <img src="${item.cover}" class="w-10 h-10 rounded-lg object-cover bg-gray-700">
-                    <div class="flex-1 overflow-hidden">
-                        <div class="text-xs font-bold text-gray-200 truncate">${item.title}</div>
-                        <div class="text-[10px] text-gray-500">@${item.author}</div>
-                    </div>
-                    <i class="fas fa-external-link-alt text-[10px] text-gray-600"></i>
-                `;
-                list.appendChild(div);
+            const mat = new THREE.MeshPhysicalMaterial({
+              color,
+              roughness: 0.14,
+              metalness: 0.08,
+              transmission: 0.55,
+              transparent: true,
+              opacity: t > 0.75 ? 0.86 : 0.68,
+              clearcoat: 1.0,
+              clearcoatRoughness: 0.08,
+              reflectivity: 0.95,
+              side: THREE.DoubleSide
             });
-            
-            document.getElementById('success-count').innerText = historyData.length;
-        }
 
-        function clearHistory() {
-            if(confirm('Hapus semua log aktivitas?')) {
-                historyData = [];
-                localStorage.removeItem('tiktok_history');
-                renderHistory();
-            }
-        }
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.rotation.x = Math.PI * 0.46 + (t - 0.5) * 0.18;
+            mesh.rotation.y = (t - 0.5) * 0.22;
+            mesh.position.y = y;
+            group.add(mesh);
+            rings.push(mesh);
+          }
 
-        function updateStats() {
-            document.getElementById('session-count').innerText = sessionCount;
-        }
+          scene.add(new THREE.AmbientLight(0xdbe5f2, 1.15));
+          const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
+          keyLight.position.set(3.5, 5.5, 4.5);
+          scene.add(keyLight);
 
-        function showError(msg) {
-            const el = document.getElementById('error-msg');
-            el.innerText = msg;
-            el.classList.remove('hidden');
-            setTimeout(function() { el.classList.add('hidden') }, 3000);
-        }
+          const warmCoreLight = new THREE.PointLight(0xffa45b, 2.8, 9);
+          warmCoreLight.position.set(0.3, 0.1, 1.2);
+          scene.add(warmCoreLight);
 
-        function shareResult() {
-            if (navigator.share) {
-                navigator.share({
-                    title: 'TikTok Downloader',
-                    text: 'Cek video ini, aku download tanpa watermark!',
-                    url: document.getElementById('btn-dl-vid').href
-                }).catch(console.error);
-            } else {
-                alert("Browser kamu tidak support fitur share otomatis.");
-            }
+          const indigoRim = new THREE.DirectionalLight(0x203a8c, 1.8);
+          indigoRim.position.set(-4, 3, -2);
+          scene.add(indigoRim);
+
+          const pearlFill = new THREE.PointLight(0xeef3ff, 1.4, 10);
+          pearlFill.position.set(-2.5, -3.5, 3);
+          scene.add(pearlFill);
+
+          function resize() {
+            const w = stage.clientWidth || 320;
+            const h = stage.clientHeight || 280;
+            renderer.setSize(w, h, false);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+          }
+          resize();
+          window.addEventListener("resize", resize);
+
+          const clock = new THREE.Clock();
+          function animate() {
+            requestAnimationFrame(animate);
+            const elapsed = clock.getElapsedTime();
+            const autoRotY = Math.sin(elapsed * 0.42) * 0.18;
+            const autoRotX = Math.cos(elapsed * 0.35) * 0.06;
+
+            group.rotation.y += ((targetRotY + autoRotY + pointerX * 0.22) - group.rotation.y) * 0.06;
+            group.rotation.x += ((targetRotX + autoRotX + pointerY * 0.16) - group.rotation.x) * 0.06;
+            group.position.y = Math.sin(elapsed * 1.15) * 0.08;
+
+            rings.forEach((r, idx) => {
+              r.rotation.z = Math.sin(elapsed * 0.7 + idx * 0.22) * 0.05;
+            });
+
+            renderer.render(scene, camera);
+          }
+          animate();
+          return;
+        } catch (err) {
+          // Fall through to 2D fallback
         }
-    </script>
+      }
+
+      const ctx = canvas.getContext("2d");
+      function draw2D(time) {
+        const w = stage.clientWidth || 320;
+        const h = stage.clientHeight || 280;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2 + Math.sin(time * 0.0014) * 5;
+        const layers = 14;
+        for (let i = 0; i < layers; i++) {
+          const t = i / (layers - 1);
+          const ry = h * (0.14 + Math.sin(t * Math.PI) * 0.12);
+          const rx = w * (0.28 + Math.sin(t * Math.PI * 0.9) * 0.14);
+          const y = cy + (0.5 - t) * h * 0.42;
+
+          const grad = ctx.createLinearGradient(cx - rx, y - ry, cx + rx, y + ry);
+          if (t > 0.68) {
+            grad.addColorStop(0, "rgba(22, 42, 92, 0.72)");
+            grad.addColorStop(0.55, "rgba(74, 96, 152, 0.55)");
+            grad.addColorStop(1, "rgba(218, 228, 244, 0.65)");
+          } else if (t > 0.38) {
+            grad.addColorStop(0, "rgba(255, 255, 255, 0.5)");
+            grad.addColorStop(0.5, "rgba(241, 168, 102, 0.72)");
+            grad.addColorStop(1, "rgba(182, 198, 224, 0.55)");
+          } else {
+            grad.addColorStop(0, "rgba(240, 245, 252, 0.62)");
+            grad.addColorStop(1, "rgba(176, 192, 214, 0.46)");
+          }
+
+          ctx.beginPath();
+          ctx.ellipse(cx, y, rx, ry * 0.55, Math.sin(time * 0.0008 + t) * 0.06, 0, Math.PI * 2);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 10;
+          ctx.stroke();
+        }
+        requestAnimationFrame(draw2D);
+      }
+      requestAnimationFrame(draw2D);
+    })();
+  </script>
+
+  <!-- Original TikTok Downloader Scripts -->
+  <script src="theme-ui.js"></script>
+  <script src="tiktok-downloader.js"></script>
 </body>
 </html>
