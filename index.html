@@ -51,16 +51,24 @@
       font-variant-numeric: tabular-nums;
     }
 
-    html, body {
-      min-height: 100%;
-      width: 100%;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
-      color: var(--text-primary);
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 40%, var(--bg-bottom) 100%);
-      background-attachment: fixed;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
+   html, body {
+  min-height: 100%;
+  width: 100%;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+  color: var(--text-primary);
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 40%, var(--bg-bottom) 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  }
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
     }
 
     body::before {
@@ -287,15 +295,14 @@
 
     /* ================= HOME / IDLE VIEW ================= */
     .stage-idle {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      min-height: calc(100dvh - 208px);
-      padding: 0;
-    }
-
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: calc(100dvh - 220px);
+  padding: 0;
+}
     /* 3D Frosted Glass TikTok Logo Tile */
     .hero-emblem-stage {
       position: relative;
