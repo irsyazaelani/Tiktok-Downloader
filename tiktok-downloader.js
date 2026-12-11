@@ -1,8 +1,9 @@
 /**
- * TikTok Downloader Frontend Controller — Vercel Direct-Download Edition
+ * ZaeLabs TikTok Downloader Controller
  */
 (function () {
   const STORAGE_KEY = "aura_tiktok_history_v1";
+  const DOWNLOADS_KEY = "zaelabs_downloads_v1";
 
   const el = {
     serverDot: document.getElementById("serverDot"),
@@ -49,11 +50,26 @@
   };
 
   const MODE_LABELS = { video: "No Watermark", audio: "Audio MP3", slideshow: "Slideshow", info: "Creator Info" };
-  const state = { mode: "video", currentData: null, selectedQuality: null, history: loadHistory() };
+  const state = {
+    mode: "video",
+    currentData: null,
+    selectedQuality: null,
+    history: loadJson(STORAGE_KEY),
+    downloads: loadJson(DOWNLOADS_KEY),
+  };
 
   const toast = (m) => window.AuraThemeUI?.toast?.(m);
   const logActivity = (m) => window.AuraThemeUI?.logActivity?.(m);
+  const escapeHtml = (s) =>
+    String(s || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   const proxyImg = (u) => (u ? `/api/proxy?url=${encodeURIComponent(u)}` : "");
+
+  function loadJson(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; }
+  }
+  function saveJson(key, list) {
+    try { localStorage.setItem(key, JSON.stringify(list.slice(0, 20))); } catch {}
+  }
 
   function showError(msg) {
     if (!el.errorBanner || !el.errorText) return;
@@ -76,11 +92,42 @@
     return String(n);
   }
 
-  function loadHistory() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; }
-  }
-  function saveHistory() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history.slice(0, 15))); } catch {}
+  function openDownloadLibrary() {
+    if (!window.AuraThemeUI?.openSheet) return;
+
+    const listHtml = state.downloads.length
+      ? state.downloads
+          .map(
+            (d, idx) => `
+          <div style="display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:10px;border-radius:16px;background:rgba(255,255,255,0.78);border:1px solid rgba(31,35,41,0.08);">
+            ${d.cover ? `<img src="${proxyImg(d.cover)}" alt="" style="width:44px;height:44px;border-radius:12px;object-fit:cover;flex-shrink:0;" />` : ""}
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:13px;font-weight:600;color:#1f2329;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(d.filename)}</div>
+              <div style="font-size:11.5px;color:#5e6773;margin-top:2px;">${escapeHtml(d.label)} &bull; ${escapeHtml(d.time)}</div>
+            </div>
+            <a href="${escapeHtml(d.downloadUrl)}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(d.filename)}"
+               style="padding:6px 12px;border-radius:999px;background:#1f2329;color:#ffffff;font-size:12px;font-weight:500;text-decoration:none;flex-shrink:0;">
+              Save
+            </a>
+          </div>`
+          )
+          .join("") +
+        `<button type="button" id="clearLibraryBtn" style="width:100%;margin-top:6px;padding:10px;border-radius:999px;border:1px solid rgba(31,35,41,0.12);background:rgba(255,255,255,0.65);color:#5e6773;font-size:12.5px;font-weight:600;cursor:pointer;">Clear Library</button>`
+      : `<div style="text-align:center;padding:32px 12px;color:#5e6773;font-size:13.5px;">
+           Belum ada file yang diunduh.<br/>File yang kamu download akan tersimpan di sini untuk akses cepat.
+         </div>`;
+
+    window.AuraThemeUI.openSheet("Library", "Saved Downloads", listHtml);
+
+    const clearBtn = document.getElementById("clearLibraryBtn");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        state.downloads = [];
+        saveJson(DOWNLOADS_KEY, state.downloads);
+        openDownloadLibrary();
+        toast("Download library cleared");
+      });
+    }
   }
 
   function renderHistory() {
@@ -100,7 +147,7 @@
       title.style.cssText = "font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
       title.textContent = (item.pinned ? "★ " : "") + (item.caption || item.url);
       const sub = document.createElement("div");
-      sub.style.cssText = "font-size:12px;color:#9aa2b1;";
+      sub.style.cssText = "font-size:12px;color:#5e6773;";
       sub.textContent = `${item.handle || "@tiktok"} • ${item.duration || ""}`;
       meta.append(title, sub);
       left.append(thumb, meta);
@@ -130,7 +177,7 @@
         pinned: Boolean(pinned),
       });
     }
-    saveHistory();
+    saveJson(STORAGE_KEY, state.history);
     renderHistory();
     updatePinButton();
   }
@@ -148,7 +195,7 @@
       if (json.ok) {
         el.serverDot.className = "status-dot is-online";
         el.serverStatusText.textContent = "Engine ready";
-        if (el.engineBadge) el.engineBadge.textContent = "Engine: TikWM (Vercel)";
+        if (el.engineBadge) el.engineBadge.textContent = "ZaeCore Engine v2.4";
         return;
       }
     } catch {}
@@ -169,7 +216,7 @@
 
     if (state.mode === "audio" && data.preview_audio) {
       const wrap = document.createElement("div");
-      wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;height:100%;padding:18px;background:rgba(255,255,255,0.04);";
+      wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;height:100%;padding:18px;background:rgba(255,255,255,0.35);";
       if (data.cover) {
         const img = document.createElement("img");
         img.src = proxyImg(data.cover);
@@ -298,19 +345,30 @@
     const filename = `tiktok_${state.currentData.id}.${q.ext}`;
 
     if (q.type === "slideshow" && state.currentData.images?.length) {
-      toast(`Membuka ${state.currentData.images.length} slide — klik foto di bawah untuk simpan satu per satu.`);
+      toast(`Klik foto di bawah untuk simpan satu per satu (${state.currentData.images.length} slide).`);
       el.slidesStrip.scrollIntoView({ behavior: "smooth" });
       return;
     }
 
     el.savedFileName.textContent = filename;
-    el.savedFileMeta.textContent = `${q.label} • Direct CDN`;
+    el.savedFileMeta.textContent = `${q.label} • Ready`;
     el.saveFileLink.href = q.url;
     el.saveFileLink.target = "_blank";
     el.saveFileLink.rel = "noopener noreferrer";
     el.saveFileLink.setAttribute("download", filename);
     el.downloadReadyBox.classList.remove("hidden");
     el.stageStatusChip.textContent = "Download Ready";
+
+    // Save to Download Library
+    const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    state.downloads.unshift({
+      filename,
+      label: q.label,
+      downloadUrl: q.url,
+      cover: state.currentData.cover || "",
+      time,
+    });
+    saveJson(DOWNLOADS_KEY, state.downloads);
 
     const a = document.createElement("a");
     a.href = q.url;
@@ -362,14 +420,14 @@
 
   el.clearHistoryBtn?.addEventListener("click", () => {
     state.history = [];
-    saveHistory();
+    saveJson(STORAGE_KEY, state.history);
     renderHistory();
     toast("Riwayat dibersihkan");
   });
 
-  const infoCloud = () => toast("Mode Vercel — klik Save to Device untuk menyimpan file.");
-  el.openFolderBtn?.addEventListener("click", infoCloud);
-  el.openSavedFolderBtn?.addEventListener("click", infoCloud);
+  // Folder icon & button now open the interactive Saved Downloads Library
+  el.openFolderBtn?.addEventListener("click", openDownloadLibrary);
+  el.openSavedFolderBtn?.addEventListener("click", openDownloadLibrary);
 
   renderHistory();
   checkHealth();
