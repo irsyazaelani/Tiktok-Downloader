@@ -1,4 +1,4 @@
-# ZaeLabs — TikTok Downloader
+# TikTok Downloader
 
 Aplikasi web **TikTok Downloader** berbasis Python (Flask) dengan tampilan **Light Aura** (*clean glassmorphism*) dan **ZaeCore Engine v2.4**. Mendukung unduhan video TikTok tanpa watermark, ekstraksi audio MP3, serta pratinjau slideshow foto.
 
