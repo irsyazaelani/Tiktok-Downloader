@@ -1,6 +1,5 @@
 /**
- * Lightweight Aura UI Sheet, Activity Log & Toast Helper
- * Works seamlessly with index.html without modifying any layout.
+ * Lightweight Obsidian Aura UI Sheet, Activity Log & Toast Helper
  */
 (function () {
   const sheet = document.getElementById("themeSheet");
@@ -66,31 +65,31 @@
         ? activityLog
             .map(
               (item) =>
-                `<div style="padding:10px 12px;margin-bottom:8px;border-radius:14px;background:rgba(255,255,255,0.65);border:1px solid rgba(255,255,255,0.85);font-size:13px;">
-                  <div style="font-weight:500;color:#1f2329;">${escapeHtml(item.text)}</div>
-                  <div style="font-size:11px;color:#7b8490;margin-top:2px;">${escapeHtml(item.time)}</div>
+                `<div style="padding:10px 12px;margin-bottom:8px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);font-size:13px;">
+                  <div style="font-weight:500;color:#f4f6f9;">${escapeHtml(item.text)}</div>
+                  <div style="font-size:11px;color:#9aa2b1;margin-top:2px;">${escapeHtml(item.time)}</div>
                 </div>`
             )
             .join("")
-        : `<p style="color:#5e6773;font-size:13.5px;">No downloads or inspections yet in this session.</p>`;
+        : `<p style="color:#9aa2b1;font-size:13.5px;">No downloads or inspections yet in this session.</p>`;
       openSheet("Session", "Activity Log", itemsHtml);
     });
   }
 
   if (menuBtn) {
     menuBtn.addEventListener("click", () => {
-      const engineBadge = document.getElementById("engineBadge")?.textContent || "Engine: TikWM + yt-dlp";
+      const engineBadge = document.getElementById("engineBadge")?.textContent || "Engine: TikWM (Vercel)";
       openSheet(
         "Engine Info",
         "TikTok Downloader",
-        `<div style="display:flex;flex-direction:column;gap:12px;font-size:13.5px;color:#3d4450;">
-          <div style="padding:12px 14px;border-radius:16px;background:rgba(255,255,255,0.65);border:1px solid rgba(255,255,255,0.85);">
-            <div style="font-weight:600;color:#1f2329;margin-bottom:4px;">Active Engine</div>
+        `<div style="display:flex;flex-direction:column;gap:12px;font-size:13.5px;color:#c2c9d6;">
+          <div style="padding:12px 14px;border-radius:16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);">
+            <div style="font-weight:600;color:#f4f6f9;margin-bottom:4px;">Active Engine</div>
             <div>${escapeHtml(engineBadge)}</div>
           </div>
-          <div style="padding:12px 14px;border-radius:16px;background:rgba(255,255,255,0.65);border:1px solid rgba(255,255,255,0.85);">
-            <div style="font-weight:600;color:#1f2329;margin-bottom:4px;">Supported Formats</div>
-            <div>&bull; HD &amp; Standard MP4 (No Watermark)<br/>&bull; Original Audio MP3<br/>&bull; Photo Carousel Slideshow (ZIP)<br/>&bull; Creator Metrics &amp; Caption</div>
+          <div style="padding:12px 14px;border-radius:16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);">
+            <div style="font-weight:600;color:#f4f6f9;margin-bottom:4px;">Supported Formats</div>
+            <div>&bull; HD &amp; Standard MP4 (No Watermark)<br/>&bull; Original Audio MP3<br/>&bull; Photo Carousel Slideshow<br/>&bull; Creator Metrics &amp; Caption</div>
           </div>
         </div>`
       );
